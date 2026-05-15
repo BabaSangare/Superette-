@@ -33,13 +33,13 @@ router.post("/users", requireRole("admin"), async (req, res) => {
 });
 
 router.get("/users/:id", requireRole("admin", "manager"), async (req, res) => {
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(req.params.id!))).limit(1);
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, parseInt(String(req.params.id)))).limit(1);
   if (!user) { res.status(404).json({ error: "Utilisateur introuvable" }); return; }
   res.json(fmt(user));
 });
 
 router.patch("/users/:id", requireRole("admin"), async (req, res) => {
-  const id = parseInt(req.params.id!);
+  const id = parseInt(String(req.params.id));
   const body = req.body;
   const update: Record<string, unknown> = {};
   for (const f of ["name", "email", "role", "isActive"]) {
@@ -54,7 +54,7 @@ router.patch("/users/:id", requireRole("admin"), async (req, res) => {
 });
 
 router.delete("/users/:id", requireRole("admin"), async (req, res) => {
-  await db.delete(usersTable).where(eq(usersTable.id, parseInt(req.params.id!)));
+  await db.delete(usersTable).where(eq(usersTable.id, parseInt(String(req.params.id))));
   res.status(204).end();
 });
 

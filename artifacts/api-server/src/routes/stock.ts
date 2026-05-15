@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, stockMovementsTable, productsTable } from "@workspace/db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { authenticate } from "../middlewares/auth.js";
 
 const router = Router();
@@ -57,9 +57,9 @@ router.post("/stock-movements", async (req, res) => {
 
   // Update product stock based on movement type
   const delta = type === "in" ? quantity : type === "out" ? -quantity : quantity;
-  await db.execute(
-    `UPDATE products SET stock = GREATEST(0, stock + ${delta}) WHERE id = ${productId}`
-  );
+  await db.update(productsTable)
+    .set({ stock: sql`GREATEST(0, ${productsTable.stock} + ${delta})` })
+    .where(eq(productsTable.id, productId));
 
   const [product] = await db
     .select()

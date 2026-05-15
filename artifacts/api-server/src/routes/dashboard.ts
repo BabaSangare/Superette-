@@ -126,7 +126,7 @@ router.get("/reports/revenue", async (req, res) => {
 
   const [costStats] = await db
     .select({
-      totalCost: sql<number>`COALESCE(SUM(si.quantity * p.cost_price::numeric), 0)`,
+      totalCost: sql<number>`COALESCE(SUM(${saleItemsTable.quantity} * ${productsTable.costPrice}::numeric), 0)`,
     })
     .from(saleItemsTable)
     .innerJoin(salesTable, and(eq(saleItemsTable.saleId, salesTable.id), eq(salesTable.status, "completed"), gte(salesTable.createdAt, startDate)))
@@ -149,9 +149,9 @@ router.get("/reports/revenue", async (req, res) => {
 router.get("/reports/inventory-value", async (_req, res) => {
   const [stats] = await db
     .select({
-      totalRetailValue: sql<number>`COALESCE(SUM(stock * selling_price::numeric), 0)`,
-      totalCostValue: sql<number>`COALESCE(SUM(stock * cost_price::numeric), 0)`,
-      totalItems: sql<number>`COALESCE(SUM(stock)::int, 0)`,
+      totalRetailValue: sql<number>`COALESCE(SUM(${productsTable.stock} * ${productsTable.sellingPrice}::numeric), 0)`,
+      totalCostValue: sql<number>`COALESCE(SUM(${productsTable.stock} * ${productsTable.costPrice}::numeric), 0)`,
+      totalItems: sql<number>`COALESCE(SUM(${productsTable.stock})::int, 0)`,
     })
     .from(productsTable)
     .where(eq(productsTable.isActive, true));

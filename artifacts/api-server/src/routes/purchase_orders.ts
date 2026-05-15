@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, purchaseOrdersTable, purchaseOrderItemsTable, productsTable, suppliersTable, stockMovementsTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { authenticate } from "../middlewares/auth.js";
 
 const router = Router();
@@ -106,9 +106,9 @@ router.post("/purchase-orders/:id/receive", async (req, res) => {
   // Update stock for each item
   const items = await db.select().from(purchaseOrderItemsTable).where(eq(purchaseOrderItemsTable.orderId, id));
   for (const item of items) {
-    await db.execute(
-      `UPDATE products SET stock = stock + ${item.quantity} WHERE id = ${item.productId}`
-    );
+    await db.update(productsTable)
+      .set({ stock: sql`${productsTable.stock} + ${item.quantity}` })
+      .where(eq(productsTable.id, item.productId));
     await db.insert(stockMovementsTable).values({
       productId: item.productId,
       type: "in",
