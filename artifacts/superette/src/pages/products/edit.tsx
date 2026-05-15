@@ -21,9 +21,9 @@ export default function EditProduct() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  const { data: product, isLoading } = useGetProduct(productId, { query: { enabled: !!productId } });
+  const { data: product, isLoading } = useGetProduct(productId, { query: { enabled: !!productId } as any });
   const { data: categories } = useListCategories();
-  const { data: stockMovements } = useListStockMovements({ productId }, { query: { enabled: !!productId } });
+  const { data: stockMovements } = useListStockMovements({ productId }, { query: { enabled: !!productId } as any });
 
   const [formData, setFormData] = useState({
     name: "",

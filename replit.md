@@ -1,44 +1,79 @@
-# [Project name]
+# Superette Pro
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Application de gestion de superette (convenience store) complète, en français, avec tableau de bord, caisse (POS), gestion de stock, ventes, fournisseurs, commandes et rapports.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/superette run dev` — run the frontend (port varies)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `DATABASE_URL` — Postgres connection string, `SESSION_SECRET` — JWT signing secret
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
+- API: Express 5 (port 8080, base path `/api`)
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Frontend: React + Vite + Tailwind CSS v4 + shadcn/ui + TanStack Query
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — OpenAPI 3.0 spec (source of truth for all endpoints)
+- `lib/api-client-react/src/generated/` — Generated hooks + Zod schemas (from Orval codegen)
+- `lib/db/src/schema/` — Drizzle ORM schema files (one file per entity)
+- `artifacts/api-server/src/routes/` — Express route handlers
+- `artifacts/api-server/src/middlewares/auth.ts` — JWT middleware (`authenticate`, `signToken`)
+- `artifacts/superette/src/` — React frontend
+  - `pages/` — All page components (dashboard, pos, products, categories, inventory, sales, suppliers, purchase-orders, customers, users, reports, settings)
+  - `components/layout.tsx` — Sidebar navigation + layout wrapper
+  - `lib/auth.tsx` — AuthProvider + useAuth hook (JWT from localStorage)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- **Contract-first API**: OpenAPI spec → Orval codegen → typed React Query hooks. Never call the API directly.
+- **JWT in localStorage**: Bearer token attached via `setAuthTokenGetter(() => localStorage.getItem("token"))` in `main.tsx`.
+- **Auth redirect in provider**: `AuthProvider` redirects to `/login` when no token is present. `ProtectedRoute` in App.tsx waits for user to load.
+- **Flat route handlers**: Each resource has its own `routes/xxx.ts` file, all registered in `routes/index.ts`.
+- **Decimal fields as floats**: PostgreSQL `numeric` fields are always `parseFloat()`-d before sending to the client.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Tableau de bord**: CA du jour/mois, produits en stock, alertes stock bas, graphique 30 jours, top produits
+- **Caisse (POS)**: Recherche produit, panier, 3 modes de paiement (espèces/carte/mobile), rendu monnaie
+- **Produits**: CRUD complet avec catégorie, prix achat/vente, stock, code-barres, historique de mouvements
+- **Inventaire**: Valeur stock, mouvements (entrée/sortie/ajustement)
+- **Ventes**: Historique filtrable, détail de vente, annulation avec restauration de stock
+- **Fournisseurs & Commandes**: CRUD fournisseurs, commandes d'achat avec réception (mise à jour stock)
+- **Clients**: CRUD, association aux ventes
+- **Utilisateurs**: Gestion rôles (admin/manager/caissier), activation/désactivation
+- **Rapports**: CA par période, valeur d'inventaire
+
+## Test Credentials (Development)
+
+| Email | Password | Role |
+|-------|----------|------|
+| admin@superette.com | admin123 | Admin |
+| manager@superette.com | admin123 | Manager |
+| caisse@superette.com | admin123 | Caissier |
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- App en français (UI labels, form fields, toast messages)
+- Currency: CFA francs
+- Green theme (`--primary: 154 60% 35%`)
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run `pnpm --filter @workspace/api-spec run codegen` after changing `openapi.yaml`
+- Orval-generated hooks with TanStack Query v5 require `as any` cast when passing `{ enabled }` without `queryKey`
+- `total`, `sellingPrice`, `costPrice` are PostgreSQL `numeric` — always `parseFloat()` before sending in API responses
+- `SESSION_SECRET` env var required for JWT signing; defaults to `"dev-secret"` if missing (dev only)
 
 ## Pointers
 

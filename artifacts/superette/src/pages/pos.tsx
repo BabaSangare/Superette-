@@ -4,7 +4,8 @@ import { useListProducts, useCreateSale, Product, SaleInputPaymentMethod } from 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, Plus, Minus, Trash2, CreditCard, Banknote, Smartphone } from "lucide-react";
+import { Search, Plus, Minus, Trash2, CreditCard, Banknote, Smartphone, ShoppingCart } from "lucide-react";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 
 interface CartItem extends Product {

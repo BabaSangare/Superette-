@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 export default function SaleDetail() {
   const { id } = useParams();
   const saleId = Number(id);
-  const { data: sale, isLoading } = useGetSale(saleId, { query: { enabled: !!saleId } });
+  const { data: sale, isLoading } = useGetSale(saleId, { query: { enabled: !!saleId } as any });
 
   if (isLoading) return <Layout><div className="p-8">Chargement...</div></Layout>;
   if (!sale) return <Layout><div className="p-8">Vente introuvable</div></Layout>;
